@@ -13,20 +13,24 @@ jobs:
       contents: write
     steps:
       - uses: actions/checkout@v4
-      - name: Importer le code public du launcher
+      - name: Importer les fichiers Crystal vérifiés
         shell: bash
         run: |
           set -euo pipefail
-          if test -f package.json; then exit 0; fi
+          if [ "$(node -p "require('./package.json').version")" != "10.0.0" ]; then exit 0; fi
           tmp="$(mktemp -d)"
-          curl --fail --location --retry 3 'https://studio-ultimate-launcher.congenialsouffle33.chatgpt.site/downloads/Studio-Ultimate-10.0-Code.zip' -o "$tmp/source.zip"
-          echo "237bd5bb60480f8dd788cc42fd4176e39f0543d67a9e4c20ccc709a490c931de  $tmp/source.zip" | sha256sum --check
+          curl --fail --location --retry 3 'https://studio-ultimate-launcher.congenialsouffle33.chatgpt.site/downloads/Studio-Ultimate-10.0.1-Crystal-Code.zip' -o "$tmp/source.zip"
+          echo "aae21bf2fb7b6e90ac6e78c2daed0f9c6f2180a766354497e9ae0879ccb9ee0f  $tmp/source.zip" | sha256sum --check
           unzip -q "$tmp/source.zip" -d "$tmp/files"
-          rsync -a --exclude='.github/' "$tmp/files/" ./
+          for f in src/components/Icon.tsx src/assets/studio-crystal.png desktop/studio-icon.png desktop/studio-icon.ico dist/index.html package.json package-lock.json desktop/package.json desktop/package-lock.json; do
+            mkdir -p "$(dirname "$f")"
+            cp "$tmp/files/$f" "$f"
+            git add -- "$f"
+          done
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add --all
-          git commit -m "Initialiser les sources Studio Ultimate 10.0"
+          if git diff --cached --quiet; then exit 0; fi
+          git commit -m "Ajouter identité Crystal 10.0.1"
           git push origin HEAD:main
   windows:
     needs: source
@@ -58,10 +62,10 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         shell: pwsh
         run: |
-          $setup = "release/Studio-Ultimate-Setup-10.0.0.exe"
-          $portable = "release/Studio-Ultimate-Portable-10.0.0.exe"
+          $setup = "release/Studio-Ultimate-Setup-10.0.1.exe"
+          $portable = "release/Studio-Ultimate-Portable-10.0.1.exe"
           if (!(Test-Path $setup) -or !(Test-Path $portable)) { throw "Executables manquants" }
-          gh release view v10.0.0 *> $null
+          gh release view v10.0.1 *> $null
           if ($LASTEXITCODE -eq 0) { Write-Output "Version deja publiee."; exit 0 }
-          gh release create v10.0.0 $setup $portable --target (git rev-parse HEAD) --title "Studio Ultimate 10.0" --notes "Launcher Windows x64. Installateur et portable non signes. Les jeux sont installes ou importes separement."
+          gh release create v10.0.1 $setup $portable --target (git rev-parse HEAD) --title "Studio Ultimate 10.0.1 Crystal" --notes "Nouveau logo Crystal et interface Studio. Launcher Windows x64. Installateur et portable non signes. Les jeux sont installes ou importes separement."
           if ($LASTEXITCODE -ne 0) { throw "Publication impossible" }
