@@ -1,3 +1,4 @@
+import studioCrystal from "../assets/studio-crystal.png";
 import type { ReactNode } from "react";
 
 const P: Record<string, ReactNode> = {
@@ -191,22 +192,5 @@ export function Icon({ name, size = 20, className, stroke = 1.6 }: { name: IconN
 }
 
 export function Logo({ size = 40 }: { size?: number }) {
-  return (
-    <svg width={size} height={size} viewBox="0 0 48 48" fill="none" aria-hidden="true">
-      <defs>
-        <linearGradient id="lg1" x1="8" y1="6" x2="40" y2="44">
-          <stop stopColor="#ffffff" stopOpacity=".95" />
-          <stop offset="1" stopColor="#9fb3bd" stopOpacity=".55" />
-        </linearGradient>
-        <radialGradient id="lg2" cx=".35" cy=".3" r=".8">
-          <stop stopColor="#ffffff" stopOpacity=".5" />
-          <stop offset="1" stopColor="#8fdcea" stopOpacity=".06" />
-        </radialGradient>
-      </defs>
-      <circle cx="24" cy="24" r="19.500" stroke="url(#lg1)" strokeWidth="1.600" />
-      <circle cx="24" cy="24" r="11.500" fill="url(#lg2)" stroke="url(#lg1)" strokeWidth="1.200" />
-      <path d="M14.500 17.500A11.500 11.500 0 0 1 22 12.800" stroke="#fff" strokeWidth="1.800" strokeLinecap="round" opacity=".9" />
-      <circle cx="24" cy="24" r="2.200" fill="#fff" opacity=".9" />
-    </svg>
-  );
+  return <img src={studioCrystal} alt="" aria-hidden="true" width={size} height={size} style={{width:size,height:size,objectFit:"contain",flexShrink:0}} />;
 }
