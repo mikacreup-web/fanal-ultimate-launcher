@@ -1,0 +1,68 @@
+name: Publier Studio Ultimate Windows
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/publish.yml']
+permissions:
+  contents: read
+jobs:
+  source:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - name: Importer le code public du launcher
+        shell: bash
+        run: |
+          set -euo pipefail
+          if test -f package.json; then exit 0; fi
+          tmp="$(mktemp -d)"
+          curl --fail --location --retry 3 'https://studio-ultimate-launcher.congenialsouffle33.chatgpt.site/downloads/Studio-Ultimate-10.0-Code.zip' -o "$tmp/source.zip"
+          echo "237bd5bb60480f8dd788cc42fd4176e39f0543d67a9e4c20ccc709a490c931de  $tmp/source.zip" | sha256sum --check
+          unzip -q "$tmp/source.zip" -d "$tmp/files"
+          rsync -a --exclude='.github/' "$tmp/files/" ./
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add --all
+          git commit -m "Initialiser les sources Studio Ultimate 10.0"
+          git push origin HEAD:main
+  windows:
+    needs: source
+    runs-on: windows-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+      - run: npm ci --no-audit --no-fund
+      - run: npx tsc --noEmit
+      - run: npm run build
+      - run: node packaging/prepare-windows.cjs
+      - working-directory: release-stage
+        run: npm install --omit=dev --ignore-scripts --no-audit --no-fund
+      - working-directory: release-stage
+        run: npx --yes --package=electron-builder@25.1.8 electron-builder --win nsis portable --x64 --publish never
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Studio-Ultimate-Windows
+          path: release/*.exe
+          if-no-files-found: error
+      - name: Publier les exécutables
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: pwsh
+        run: |
+          $setup = "release/Studio-Ultimate-Setup-10.0.0.exe"
+          $portable = "release/Studio-Ultimate-Portable-10.0.0.exe"
+          if (!(Test-Path $setup) -or !(Test-Path $portable)) { throw "Executables manquants" }
+          gh release view v10.0.0 *> $null
+          if ($LASTEXITCODE -eq 0) { Write-Output "Version deja publiee."; exit 0 }
+          gh release create v10.0.0 $setup $portable --target (git rev-parse HEAD) --title "Studio Ultimate 10.0" --notes "Launcher Windows x64. Installateur et portable non signes. Les jeux sont installes ou importes separement."
+          if ($LASTEXITCODE -ne 0) { throw "Publication impossible" }
