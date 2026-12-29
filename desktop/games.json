@@ -1,0 +1,14 @@
+{
+  "fanal": {
+    "name": "Fanal Ultimate",
+    "website": "https://github.com/nait-mp4/fanal",
+    "serverProtocol": "unverified"
+  },
+  "veloren": {
+    "name": "Veloren",
+    "source": {
+      "url": "https://download.veloren.net/latest/windows/x86_64/{channel}"
+    },
+    "serverProtocol": "tcp"
+  }
+}

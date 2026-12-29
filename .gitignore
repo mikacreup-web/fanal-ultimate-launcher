@@ -1,0 +1,9 @@
+node_modules/
+release-stage/
+release/
+Fanal-Optimise/
+fanal-source/
+fanal-local.json
+*.log
+.env
+.env.*

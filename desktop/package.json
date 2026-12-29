@@ -1,0 +1,17 @@
+{
+  "name": "studio-launcher",
+  "productName": "Studio Ultimate",
+  "version": "10.0.0",
+  "description": "Studio Ultimate \u2014 Obsidian",
+  "private": true,
+  "main": "main.cjs",
+  "scripts": {
+    "start": "electron ."
+  },
+  "devDependencies": {
+    "electron": "^33.2.1"
+  },
+  "dependencies": {
+    "yauzl": "^3.2.0"
+  }
+}
